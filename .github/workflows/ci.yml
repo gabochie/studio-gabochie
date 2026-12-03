@@ -336,8 +336,8 @@ jobs:
 
   report:
     name: Report to dashboard
-    if: github.ref == 'refs/heads/main'
-    needs: [lint-js, lint-html, html-validator, a11y, test-unit, coverage, test-e2e, e2e-fullstack, audit, secrets, assets, protection-policy-check]
+    if: always() && github.ref == 'refs/heads/main'
+    needs: [lint-js, lint-html, html-validator, a11y, test-unit, coverage, test-e2e, e2e-fullstack, audit, secrets, assets, protection-policy-check, deploy]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -373,7 +373,7 @@ jobs:
           COVERAGE_PCT: ${{ steps.tests.outputs.coverage_pct }}
         run: |
           STATUS=success
-          if [ "$(printf '%s' "$NEEDS_JSON" | jq -r '[to_entries[] | select(.value.result != "success")] | length')" -ne 0 ]; then STATUS=failure; fi
+          if [ "$(printf '%s' "$NEEDS_JSON" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped")] | length')" -ne 0 ]; then STATUS=failure; fi
           if [ "$(jq -r '.success' vitest-report.json)" != "true" ]; then STATUS=failure; fi
           RESP=$(curl --fail-with-body -sS --retry 3 -X POST 'https://studio.gabochie.com/api/admin/ci/status' \
             -H 'Content-Type: application/json' \
