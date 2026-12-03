@@ -173,6 +173,11 @@ export async function onRequest(context) {
   var providerVerified = request.headers.has('X-Mailin-Signature') ||
     request.headers.has('x-nowpayments-sig') ||
     path.indexOf('/api/gateways/expresspay/callback') === 0 ||
+    // Authenticated server-to-server cron calls (GitHub Actions) carry a
+    // shared secret instead of a browser Origin. The endpoint still validates
+    // the secret; this only skips the browser CSRF requirement.
+    (path.indexOf('/api/email/cron') === 0 && request.headers.has('X-Cron-Secret')) ||
+    (path.indexOf('/api/agents/') === 0 && request.headers.has('X-Agent-Auth')) ||
     (path === '/api/db/setup' && request.headers.has('X-CI-Secret'));
   if (isMutating && !providerVerified) {
     var originRaw = request.headers.get('Origin') || '';
