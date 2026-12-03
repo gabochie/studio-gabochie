@@ -2,9 +2,10 @@
 
 This document is an audit trail for the phase that started after the content-calendar
 work was merged (`main @ 481bd15`). It records every agent, team, tool, script and
-human decision used to produce the audit report, the remediation pass and the QA
-pilot. No application code was committed by the audit itself; the fixes were made
-on branch `fix/production-readiness`.
+human decision used to produce the audit report, the remediation pass, the deployment
+hardening and the QA pilot. The audit itself committed nothing; after the user
+authorised execution on 3 Dec 2026, the remediation shipped through PRs #238 and
+#253–#259 and was deployed from `main`.
 
 ---
 
@@ -13,7 +14,7 @@ on branch `fix/production-readiness`.
 | Stage | Goal | Status at time of writing |
 |---|---|---|
 | A. Full build audit | Critically audit the entire build and produce an HTML report with a "fool list" of tests, prelaunch tasklist, ongoing tests, CI gates, runbook and sign-off | Complete — 5 audits integrated |
-| B. Remediation | Fix everything fixable in code, then update the report with fix status and the remaining manual actions | Five teams complete; final residual-fix cleanup pass running for the 8 findings outside their ownership |
+| B. Remediation | Fix everything fixable in code, then update the report with fix status and the remaining manual actions | Complete — fixes merged and deployed; manual money, D1 and governance steps remain |
 | C. QA pilot | Build a human-in-the-loop agent that executes the checklist autonomously and pauses before risky actions | Built and documented; not yet run against production |
 
 ---
@@ -92,12 +93,12 @@ These scripts are disposable harness tooling and are intentionally not committed
 
 | Artifact | Location | Note |
 |---|---|---|
-| Production-readiness report | `C:\Users\user\Desktop\GABOCHIE BOOKS\STUDIO MANUAL TODOS\TEst Suite\production-readiness-audit.html` | Single self-contained HTML file: 108 findings (9 P0), 55 prelaunch checks, 17 ongoing checks, 23 CI gates, runbook, sign-off, fix-status column, Manual actions section |
+| Production-readiness report | `C:\Users\user\Desktop\GABOCHIE BOOKS\STUDIO CAMPAIGN\Fundraising Campaign\LaunchOps\production-readiness-audit.html` | Single self-contained HTML file: 108 findings (9 P0), 55 prelaunch checks, 17 ongoing checks, 23 CI gates, runbook, sign-off, fix-status column, Manual actions section |
 | QA checklist (machine-readable) | `qa/checklist.json` | 72 checks generated from the report; 16 require human approval |
 | QA pilot protocol | `qa/README.md` | dry-run / safe / full modes, stop conditions, evidence format, limitations |
 | QA pilot agent prompt | `qa/agent-prompt.md` | Self-contained prompt for a general-purpose subagent |
 | QA results (created on first run) | `qa/results/latest.json`, `qa/results/latest.md` | Evidence and human summary |
-| Remediation branch | `fix/production-readiness` | Local branch with all in-progress fixes; no commits made by this phase |
+| Remediation history | `main` | PR #238 plus #253–#259; squash-merged and deployed through the gated workflow |
 | This resource log | `docs/production-readiness-phase-resources.md` | The document you are reading |
 
 Browser state used for verification: `localStorage` key `sg-prod-audit-v2` stores checkbox
@@ -132,28 +133,29 @@ The twelve PARTIAL items are hardening follow-ups (mostly operational or archite
 not launch blockers. The report's Manual actions section holds the 21 items that require
 human Cloudflare/GitHub/provider access or a real-world decision.
 
-### 7a. Manual-action verification snapshot (24 Nov 2026)
+### 7a. Manual-action verification snapshot (3 December 2026)
 
-Checked from public production endpoints, the GitHub API, git refs and local files. Secret
-values cannot be proven from outside the dashboard, so credential-dependent steps are marked
-"Cannot verify" rather than assumed done.
+Checked with authenticated `wrangler` and `gh`, remote D1 queries, the GitHub API, public
+production endpoints and git refs. Secret values cannot be proven from outside the dashboard,
+so credential-dependent steps are marked "Cannot verify" rather than assumed done.
 
 | Result | Steps |
 |---|---|
-| **Verified done (2)** | M-01 branch committed and pushed; M-08 hourly email cron succeeding on `main` |
-| **Partial (3)** | M-02 ruleset active but 0 approvals and 10 of 13 checks; M-04 sitemap fixed locally but not live; M-12 D1 ping works but migrations unproven |
-| **Not done (7)** | M-09 Selar URLs blank in production; M-13/M-14 backup workflow failing 3 consecutive days; M-16 not deployed (`main` @ `481bd15`); M-18 production SW `v24` vs repo `v25`; M-20 QA pilot not run; M-21 no live checkout |
-| **Cannot verify (9)** | M-03, M-05, M-06, M-07, M-10, M-11, M-15, M-17, M-19 — need dashboard access, admin key or human browser/editorial judgement |
+| **Verified done (6)** | M-01 merged and deployed; M-04 live sitemap lastmods; M-05 Turnstile secret present; M-14 deployed backup workflow green (run `47057070095`); M-16 production deploy; M-18 service worker v25 |
+| **Partial (6)** | M-02 ruleset still 0 approvals / 10 of 13 checks; M-03 baseline review outstanding; M-06 ExpressPay/MoMo secrets absent; M-07 Brevo webhook secret absent; M-08 cron code deployed but email_queue still has NULL ids; M-12 D1 healthy but email_queue schema drifted |
+| **Not done (4)** | M-09 Selar URLs blank; M-13 no durable R2 backup bucket; M-20 QA pilot not run; M-21 launch decision |
+| **Cannot verify (5)** | M-10 real LOTL audio; M-11 legal-page indexing decision; M-15 restore drill; M-17 admin revenue endpoint; M-19 keyboard/screen-reader QA |
 
-Additional findings: PR #238 is open for `fix/production-readiness`; the `gitleaks`
-false positive on test-fixture tokens was cleared so the branch can be merged.
+Additional findings: the post-deploy QA gate had been blocked by Cloudflare Access and then
+by 524 edge timeouts. PRs #255, #256, #258 and #259 moved the QA scan to a non-Access
+`/api/qa/scan` alias, exempted CI-secret POSTs from the browser-Origin guard, moved the
+dashboard report after deploy, parallelized page fetches and batched D1 report inserts.
 
 ### 7b. Cloudflare verification limits
 
 The shared dashboard URL (`dash.cloudflare.com/.../home`) cannot be read without an
-authenticated session or API token, and both `wrangler whoami` and `gh auth status` report
-expired credentials in this environment. To let the agent verify Cloudflare state read-only,
-either:
+authenticated browser session, even though `wrangler` and `gh` were authenticated for the
+3 Dec checks. To let the agent verify Cloudflare state read-only, either:
 
 1. Run `wrangler login` interactively, then re-run the checks; or
 2. Create a scoped API token with Account Read, Pages Read, D1 Read and R2 Read, and set
@@ -168,14 +170,15 @@ Useful read-only commands afterwards: `wrangler pages project list`,
 
 ## 8. Remaining work for the human
 
-1. ~~Fix the failing `gitleaks` check, open a PR for `fix/production-readiness` and merge it.~~ Done: PR #238 merged; `main @ dc4df16`.
-2. Complete the 21 manual actions in the report. The 3 Dec verification has M-01, M-05, M-06, M-16 and M-18 confirmed done.
-3. Set the live Selar URLs and confirm ExpressPay live status. ExpressPay, MoMo and crypto already take payments (GH₵4,982 recorded), but the blank Selar links hide the fallback checkout and the consultation pay buttons.
-4. Deploy the fixed backup workflow and email-cron middleware, then confirm green runs.
-5. Repair the production `email_queue` schema (live `id` is `INT` with no primary key; 8 orphan rows have `NULL` ids) using the rebuild SQL in the report's M-12.
-6. Run the QA pilot in `safe` / `full` mode via `qa/agent-prompt.md`.
-7. Run `npm run db:setup` against production D1 after deploy.
-8. Deploy the updated `sitemap.xml` (lastmod 2026-12-03 for the pages changed in e04b815).
+1. ~~Fix the failing `gitleaks` check, open a PR and merge it.~~ Done: PR #238 plus the follow-up fixes #253–#259.
+2. Complete the 21 manual actions in the report. The 3 Dec verification has M-01, M-04, M-05, M-14, M-16 and M-18 confirmed done; M-02, M-03, M-06, M-07, M-08 and M-12 are partial.
+3. Set the live Selar URLs. ExpressPay is **not** configured in production, so either add `EXPRESSPAY_*`/`MOMO_MANUAL_*` or document the live Flutterwave/Paystack/Moolre rail.
+4. ~~Deploy the fixed backup workflow and email-cron middleware.~~ Backup workflow done: run `47057070095` succeeded with 105 JSON files and 0 failed tables. The cron middleware is deployed but email_queue still blocks sends.
+5. Repair the production `email_queue` schema (live `id` is `INT` with no primary key; 8 rows have `NULL` ids and 5 are pending) using the rebuild SQL in M-12. This needs explicit approval and a fresh backup because it is a production data change.
+6. Add `BREVO_WEBHOOK_SECRET` and `NOTIFY_EMAIL`, and confirm the Access policy on `/admin/api/revenue`.
+7. Raise the GitHub ruleset to 1 required approval and all 13 required checks.
+8. Run the QA pilot in `safe` / `full` mode via `qa/agent-prompt.md`.
+9. ~~Deploy the updated `sitemap.xml`.~~ Done: live sitemap serves 2026-12-03 lastmods.
 
 ---
 
@@ -188,13 +191,14 @@ remote queries, the GitHub API, public production endpoints and `git`.
 
 | Item | 24 Nov | 3 Dec | Evidence |
 |---|---|---|---|
-| PR / merge | No PR, branch 1 commit ahead | PR #238 merged | GitHub API |
-| Production build | `main @ 481bd15`, SW v24, `sameAs: []` | `main @ dc4df16`, SW v25, `sameAs` populated | Pages deployment `252e58a2` |
+| PR / merge | No PR, branch 1 commit ahead | PR #238 plus #253–#259 merged; `main @ 2b2dede` | GitHub API |
+| Production build | `main @ 481bd15`, SW v24, `sameAs: []` | `main @ 2b2dede`, SW v25, `sameAs` populated | Pages deployment `b77a7967` |
+| CI deploy gate | Blocked by Access, then 524 timeout | Green: run `47133104416`, QA scan 736 checks in 7s, `critical_failed: 0` | `gh run view` |
 | Production secrets | Mostly unknown | 20 secrets present incl. Turnstile, Brevo, Access, Flutterwave, Paystack, Moolre, WhatsApp | `wrangler pages secret list` |
 | D1 migrations | 57 applied | 57 applied (latest 26 Nov) | D1 query |
 | Money | Unknown | GH₵4,982 across 37 completed transactions | D1 aggregate queries |
-| Backup | 3 failures | 5 failures; root cause found and fixed in code | `gh run list` + local run |
-| Email cron | 3 successes | Last 5 runs failing | `gh run list` |
+| Backup | 3 failures | 5 failures before the fix; deployed workflow now green (run `47057070095`, 105 JSON files, 0 failed tables) | `gh run list` + artifact manifest |
+| Email cron | 3 successes | Last 5 runs failing pre-deploy; CSRF fix shipped, but 8 NULL-id `email_queue` rows still block sends | `gh run list` + D1 query |
 
 ### 9.2 Money already collected (D1, completed rows)
 
@@ -210,18 +214,23 @@ remote queries, the GitHub API, public production endpoints and `git`.
 
 ### 9.3 Root causes fixed in code on 3 Dec
 
-1. `scripts/db-backup.js` — `wrangler d1 execute --file` returns an import summary, not query rows, so the table list parsed to `undefined` and every backup failed. Switched to `--command` via `execFileSync`, added a loud failure when table names are unusable, and excluded the protected `_cf_KV` table. Local production run: 103 tables, 0 failed, exit 0.
+1. `scripts/db-backup.js` — `wrangler d1 execute --file` returns an import summary, not query rows, so the table list parsed to `undefined` and every backup failed. Switched to `--command` via `execFileSync`, added a loud failure when table names are unusable, and excluded the protected `_cf_KV` table. Local production run: 103 tables, 0 failed, exit 0; the deployed workflow then succeeded.
 2. `functions/_middleware.js` — the CSRF guard rejected server-to-server POSTs with no `Origin`, so the hourly cron's `/api/agents/orchestrate` call returned 403 every hour. Authenticated cron/agent calls now present `X-Cron-Secret` / `X-Agent-Auth` instead.
 3. `package.json` — overrides `cross-spawn@7.1.2` and `ws@8.23.1`; `npm audit --audit-level=moderate` is now clean (was 1 critical + 3 high).
-4. `sitemap.xml` — lastmod values now match the pages changed in e04b815; the residual sitemap test passes.
+4. `sitemap.xml` — lastmod values now match the pages changed in e04b815; PR #254 bumped the 2027 page after the squash merge and the live sitemap now serves 2026-12-03.
 5. `.gitignore` — added `d1-backups/` so customer data exports cannot be committed.
+6. `index.html` — the homepage social-proof section now has an explicit dark background and the footer uses a lighter text colour; the accessibility audit is 0 violations under headless light mode.
+7. `functions/api/qa/scan.js` and `functions/api/newsletter/schedule.js` — non-Access aliases for handlers that lived behind Cloudflare Access; CI now receives JSON instead of the Access sign-in page.
+8. `functions/_middleware.js` + `.github/workflows/ci.yml` — CI-secret POSTs to the QA scan, dashboard status, blog draft and newsletter schedule are exempt from the browser-Origin guard. The dashboard report now runs after deploy, and the QA scan parallelizes fetches and batches D1 inserts to stay under the 100s edge timeout.
+9. `tests/api/security-audit-fixes.test.js`, `tests/api/qa-scan.test.js`, `tests/unit/release-config.test.js` — regression tests for the aliases, CI-secret exemptions, concurrency and dashboard ordering.
 
-Verification after the fixes: `npm test` 70 files / 639 tests passed; `npm run lint` 0 errors (72 pre-existing warnings); report JS syntax OK.
+Verification after the fixes: `npm test` 70 files / 644 tests passed; `npm run lint` 0 errors (72 pre-existing warnings); Wrangler Functions build compiles; the report's inline JavaScript passes `node --check`.
 
 ### 9.4 Still open
 
-- Deploy the above fixes; until then production runs the old backup and cron code.
-- Repair the `email_queue` table schema in D1 (see M-12).
-- Fill Selar URLs; confirm ExpressPay live mode and Access policy.
+- Repair the `email_queue` table schema in D1 (see M-12); this needs explicit approval and a fresh backup.
+- Fill Selar URLs; decide whether ExpressPay/MoMo-manual is still part of the money path, and confirm the Access policy.
+- Add `BREVO_WEBHOOK_SECRET` and `NOTIFY_EMAIL`.
 - Raise the ruleset to 1 approval and add the 3 missing checks.
 - Run the QA pilot; `qa/results` does not exist yet.
+- Watch the next hourly email-cron run and the next scheduled D1 backup after the 3 Dec deploy.
