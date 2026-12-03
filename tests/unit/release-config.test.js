@@ -126,6 +126,13 @@ describe('release configuration', function () {
     expect(config).toContain('scripts/');
   });
 
+  it('reaches the QA scan through the non-Access /api alias', function () {
+    const ci = read('.github/workflows/ci.yml');
+    expect(ci).toContain('https://studio.gabochie.com/api/qa/scan');
+    expect(ci).not.toContain('https://studio.gabochie.com/admin/api/qa/scan');
+    expect(read('functions/api/qa/scan.js')).toContain('export { onRequest } from \'../../admin/api/qa/scan.js\'');
+  });
+
   it('treats CI retries as failures', function () {
     expect(read('playwright.config.js')).toContain('process.env.CI ? 0');
   });
