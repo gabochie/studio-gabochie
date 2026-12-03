@@ -24,7 +24,7 @@ jobs:
             BODY="$BODY,\"topic\":\"$TOPIC\""
           fi
           BODY="$BODY}"
-          curl -s -X POST 'https://studio.gabochie.com/admin/api/newsletter/schedule' \
+          curl --fail-with-body -sS -X POST 'https://studio.gabochie.com/api/newsletter/schedule' \
             -H 'Content-Type: application/json' \
             -H 'X-CI-Secret: ${{ secrets.CI_WEBHOOK_SECRET }}' \
-            -d "$BODY" || echo "Draft request failed"
+            -d "$BODY"

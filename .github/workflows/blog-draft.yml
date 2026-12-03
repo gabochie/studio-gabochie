@@ -30,7 +30,7 @@ jobs:
               *) TOPIC='Turning ideas into income: freelancing fundamentals for creatives';;
             esac
           fi
-          RESP=$(curl -s -X POST 'https://studio.gabochie.com/api/ai/draft-post' \
+          RESP=$(curl --fail-with-body -sS -X POST 'https://studio.gabochie.com/api/ai/draft-post' \
             -H 'Content-Type: application/json' \
             -H 'X-CI-Secret: ${{ secrets.CI_WEBHOOK_SECRET }}' \
             -d "{\"topic\":\"$TOPIC\"}")

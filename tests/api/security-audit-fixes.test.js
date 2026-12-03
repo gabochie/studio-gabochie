@@ -197,6 +197,16 @@ describe('SEC-16 middleware origin parsing and admin gate', function () {
     expect(res.status).toBe(200);
   });
 
+  it('allows CI secret calls to the dashboard, blog draft and newsletter schedule without an Origin', async function () {
+    var env = { DB: mockDb({ settings: [] }) };
+    var paths = ['/api/admin/ci/status', '/api/ai/draft-post', '/api/newsletter/schedule'];
+    for (var i = 0; i < paths.length; i++) {
+      expect((await middleware(ctx('https://studio.gabochie.com' + paths[i], { method: 'POST' }, env))).status).toBe(403);
+      var res = await middleware(ctx('https://studio.gabochie.com' + paths[i], { method: 'POST', headers: { 'X-CI-Secret': 'ci-secret' } }, env));
+      expect(res.status).toBe(200);
+    }
+  });
+
   it('no longer treats a bare CF_Authorization cookie as an admin session', async function () {
     var env = { DB: mockDb({ sessions: [], settings: [] }) };
     var res = await middleware(ctx('https://studio.gabochie.com/admin/', { headers: { Cookie: 'CF_Authorization=forged' } }, env));
