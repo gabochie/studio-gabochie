@@ -457,7 +457,7 @@ jobs:
       - name: Trigger QA scan (blocking)
         id: qa
         run: |
-          RESP=$(curl -fsS -X POST 'https://studio.gabochie.com/admin/api/qa/scan' \
+          RESP=$(curl -fsS -X POST 'https://studio.gabochie.com/api/qa/scan' \
             -H 'Content-Type: application/json' \
             -H 'X-CI-Secret: ${{ secrets.CI_WEBHOOK_SECRET }}' \
             -d '{"trigger":"deploy"}')
@@ -475,7 +475,7 @@ jobs:
         run: |
           LAST='{}'
           for i in $(seq 1 30); do
-            LAST=$(curl -fsS -H "X-CI-Secret: $CI_SECRET" "https://studio.gabochie.com/admin/api/qa/scan?run_id=$RUN_ID")
+            LAST=$(curl -fsS -H "X-CI-Secret: $CI_SECRET" "https://studio.gabochie.com/api/qa/scan?run_id=$RUN_ID")
             echo "$LAST" | jq '{run_status, failed, critical_failed}'
             if [ "$(printf '%s' "$LAST" | jq -r '.run_status // "failed"')" != "in_progress" ]; then break; fi
             sleep 5
@@ -497,7 +497,7 @@ jobs:
     steps:
       - name: Trigger QA scan
         run: |
-          curl -fsS -X POST 'https://studio.gabochie.com/admin/api/qa/scan' \
+          curl -fsS -X POST 'https://studio.gabochie.com/api/qa/scan' \
             -H 'Content-Type: application/json' \
             -H 'X-CI-Secret: ${{ secrets.CI_WEBHOOK_SECRET }}' \
             -d '{"trigger":"cron"}'
