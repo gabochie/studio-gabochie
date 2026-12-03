@@ -133,6 +133,13 @@ describe('release configuration', function () {
     expect(read('functions/api/qa/scan.js')).toContain('export { onRequest } from \'../../admin/api/qa/scan.js\'');
   });
 
+  it('reaches the newsletter schedule through the non-Access /api alias', function () {
+    const workflow = read('.github/workflows/newsletter-draft.yml');
+    expect(workflow).toContain('https://studio.gabochie.com/api/newsletter/schedule');
+    expect(workflow).not.toContain('/admin/api/newsletter/schedule');
+    expect(read('functions/api/newsletter/schedule.js')).toContain('export { onRequest } from \'../../admin/api/newsletter/schedule.js\'');
+  });
+
   it('treats CI retries as failures', function () {
     expect(read('playwright.config.js')).toContain('process.env.CI ? 0');
   });

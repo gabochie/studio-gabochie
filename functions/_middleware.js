@@ -179,7 +179,10 @@ export async function onRequest(context) {
     (path.indexOf('/api/email/cron') === 0 && request.headers.has('X-Cron-Secret')) ||
     (path.indexOf('/api/agents/') === 0 && request.headers.has('X-Agent-Auth')) ||
     (path === '/api/db/setup' && request.headers.has('X-CI-Secret')) ||
-    (path === '/api/qa/scan' && request.headers.has('X-CI-Secret'));
+    (path === '/api/qa/scan' && request.headers.has('X-CI-Secret')) ||
+    (path === '/api/admin/ci/status' && request.headers.has('X-CI-Secret')) ||
+    (path === '/api/ai/draft-post' && request.headers.has('X-CI-Secret')) ||
+    (path === '/api/newsletter/schedule' && request.headers.has('X-CI-Secret'));
   if (isMutating && !providerVerified) {
     var originRaw = request.headers.get('Origin') || '';
     var allowedOrigins = [url.origin, 'https://studio.gabochie.com'];
