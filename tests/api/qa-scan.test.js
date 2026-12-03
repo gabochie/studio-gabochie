@@ -118,4 +118,32 @@ describe('QA scan run', function () {
     expect(body.critical_pages).toContain('https://studio.gabochie.com/');
     expect(body.critical_pages).not.toContain('https://studio.gabochie.com/blog/minor-post/');
   });
+
+  it('fetches sitemap pages concurrently to stay under the edge timeout', async function () {
+    var urls = [];
+    for (var i = 0; i < 24; i++) urls.push('<url><loc>https://studio.gabochie.com/page-' + i + '/</loc></url>');
+    var sitemap = '<?xml version="1.0"?><urlset>' + urls.join('') + '</urlset>';
+    var inFlight = 0;
+    var peak = 0;
+    vi.stubGlobal('fetch', async function (input) {
+      var url = String(input);
+      if (url.endsWith('/sitemap.xml')) return new Response(sitemap, { status: 200 });
+      inFlight++;
+      if (inFlight > peak) peak = inFlight;
+      await new Promise(function (resolve) { setTimeout(resolve, 20); });
+      inFlight--;
+      return new Response(htmlPage(true), { status: 200 });
+    });
+    var res = await onRequest({
+      request: req('https://example.com/admin/api/qa/scan', {
+        headers: { 'X-CI-Secret': 'ci-secret-123' }, body: { trigger: 'deploy' }
+      }),
+      env: env()
+    });
+    expect(res.status).toBe(200);
+    var body = await res.json();
+    expect(body.pages_scanned).toBe(24);
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(8);
+  });
 });
