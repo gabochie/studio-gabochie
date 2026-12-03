@@ -24,7 +24,12 @@
       books: '',      // books catalogue or a specific book product
       bundle: '',     // Premium Books Bundle product
       courses: '',    // courses catalogue or a specific course product
-      guitar: ''      // Guitar School registration product
+      guitar: '',     // Guitar School registration product
+      membership: '', // Membership / Scholar join product
+      merch: '',      // Merch store product
+      consultationAnchor: '', // Consultation — Level 1 (Anchor) product
+      consultationClimb: '',  // Consultation — Level 2 (Climb) product
+      consultationPeak: ''    // Consultation — Level 3 (Peak) product
     }
   };
 

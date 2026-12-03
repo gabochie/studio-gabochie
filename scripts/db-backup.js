@@ -1,4 +1,4 @@
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
@@ -13,24 +13,51 @@ const OUT_DIR = join(BACKUP_DIR, TIMESTAMP);
 // These tables must survive a restore, so their exported row counts are
 // verified against the database rather than trusted from the export alone.
 const CRITICAL_TABLES = ['donations', 'subscribers'];
+// Cloudflare's internal metadata table is readable in name only: D1 rejects
+// `SELECT * FROM "_cf_KV"` with SQLITE_AUTH. It holds no customer data and
+// cannot be restored by SQL, so it is excluded rather than marked failed.
+const PROTECTED_TABLES = new Set(['_cf_KV']);
 
 mkdirSync(OUT_DIR, { recursive: true });
 
 const tmpDir = mkdtempSync(join(tmpdir(), 'db-backup-'));
+// Run wrangler's own JS entry point so SQL never passes through a shell. This
+// avoids cross-platform quoting/escaping bugs and keeps `--command` semantics.
+const WRANGLER_ENTRY = join(process.cwd(), 'node_modules', 'wrangler', 'bin', 'wrangler.js');
 const listSql = "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name";
 let tables = [];
 
 function runQuery(sql, label) {
-  const file = join(tmpDir, label.replace(/[^\w]/g, '_') + '.sql');
-  writeFileSync(file, sql + '\n', 'utf8');
-  const out = execSync(`npx wrangler d1 execute ${DB} --remote --file="${file}" --json`, {
-    encoding: 'utf8', timeout: 60000, stdio: ['ignore', 'pipe', 'pipe'],
+  // `wrangler d1 execute --file` runs the file as a bulk import and returns a
+  // summary object (rows read/written), NOT the query rows. `--command`
+  // returns the real result set, which is what a backup needs.
+  const out = execFileSync(process.execPath, [
+    WRANGLER_ENTRY, 'd1', 'execute', DB, '--remote', '--json', '--command', sql,
+  ], {
+    encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 256 * 1024 * 1024,
   });
-  return (parseWranglerJson(out)[0] || {}).results || [];
+  const results = (parseWranglerJson(out)[0] || {}).results;
+  if (!Array.isArray(results)) {
+    throw new Error(`${label}: wrangler returned no results array`);
+  }
+  return results;
 }
 
 try {
-  tables = runQuery(listSql, 'list_tables').map((r) => r.name).filter((n) => /^[A-Za-z_][\w]*$/.test(n));
+  const listed = runQuery(listSql, 'list_tables');
+  tables = listed
+    .map((r) => (r && typeof r.name === 'string' ? r.name : null))
+    .filter((n) => n && /^[A-Za-z_][\w]*$/.test(n))
+    .filter((n) => !PROTECTED_TABLES.has(n));
+  // A missing/renamed key used to silently produce a table literally called
+  // "undefined" (0 tables exported, 1 failed). Fail loudly instead.
+  if (tables.length === 0) {
+    throw new Error(
+      `table listing returned ${listed.length} rows but ${tables.length} usable names: ` +
+      JSON.stringify(listed).slice(0, 300)
+    );
+  }
 } catch (e) {
   console.error('Failed to list tables:', e.message);
   if (e.stderr) console.error('wrangler stderr:', e.stderr.toString().trim());

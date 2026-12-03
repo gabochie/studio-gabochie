@@ -12,3 +12,6 @@ dist-audio/
 love-of-the-lord/audio/
 cold_databases/dbgabochie-import/
 *.log
+
+# Local D1 backup output (contains customer data - never commit)
+d1-backups/

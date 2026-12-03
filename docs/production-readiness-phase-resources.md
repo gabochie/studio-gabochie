@@ -168,10 +168,60 @@ Useful read-only commands afterwards: `wrangler pages project list`,
 
 ## 8. Remaining work for the human
 
-1. Fix the failing `gitleaks` check, open a PR for `fix/production-readiness` and merge it.
-2. Complete the 21 manual actions in the report. Start with the verification snapshot: only M-01 and M-08 are confirmed done.
-3. Set the live Selar URLs and ExpressPay credentials — without them there is no way to take money.
-4. Fix the backup workflow; it has failed three days in a row.
-5. Deploy, then re-run the prelaunch checklist or run the QA pilot in `safe` / `full` mode via `qa/agent-prompt.md`.
-6. Run `npm run db:setup` against production D1 after deploy.
-7. After the final commit, regenerate `sitemap.xml` `lastmod` values so they match the new commit dates.
+1. ~~Fix the failing `gitleaks` check, open a PR for `fix/production-readiness` and merge it.~~ Done: PR #238 merged; `main @ dc4df16`.
+2. Complete the 21 manual actions in the report. The 3 Dec verification has M-01, M-05, M-06, M-16 and M-18 confirmed done.
+3. Set the live Selar URLs and confirm ExpressPay live status. ExpressPay, MoMo and crypto already take payments (GH₵4,982 recorded), but the blank Selar links hide the fallback checkout and the consultation pay buttons.
+4. Deploy the fixed backup workflow and email-cron middleware, then confirm green runs.
+5. Repair the production `email_queue` schema (live `id` is `INT` with no primary key; 8 orphan rows have `NULL` ids) using the rebuild SQL in the report's M-12.
+6. Run the QA pilot in `safe` / `full` mode via `qa/agent-prompt.md`.
+7. Run `npm run db:setup` against production D1 after deploy.
+8. Deploy the updated `sitemap.xml` (lastmod 2026-12-03 for the pages changed in e04b815).
+
+---
+
+## 9. Verification snapshot — 3 December 2026
+
+Tools: `wrangler` (OAuth, gabochie@gmail.com), `gh` (gabochie), Cloudflare D1
+remote queries, the GitHub API, public production endpoints and `git`.
+
+### 9.1 What changed since the 24 Nov snapshot
+
+| Item | 24 Nov | 3 Dec | Evidence |
+|---|---|---|---|
+| PR / merge | No PR, branch 1 commit ahead | PR #238 merged | GitHub API |
+| Production build | `main @ 481bd15`, SW v24, `sameAs: []` | `main @ dc4df16`, SW v25, `sameAs` populated | Pages deployment `252e58a2` |
+| Production secrets | Mostly unknown | 20 secrets present incl. Turnstile, Brevo, Access, Flutterwave, Paystack, Moolre, WhatsApp | `wrangler pages secret list` |
+| D1 migrations | 57 applied | 57 applied (latest 26 Nov) | D1 query |
+| Money | Unknown | GH₵4,982 across 37 completed transactions | D1 aggregate queries |
+| Backup | 3 failures | 5 failures; root cause found and fixed in code | `gh run list` + local run |
+| Email cron | 3 successes | Last 5 runs failing | `gh run list` |
+
+### 9.2 Money already collected (D1, completed rows)
+
+| Stream | Rows | Total (GHS) |
+|---|---:|---:|
+| Donations | 16 | 494.06 |
+| Book purchases | 7 | 350.00 |
+| Guitar payments | 13 | 3,638.00 |
+| Store orders | 0 | 0 |
+| Subscriptions (active) | 1 | 500.00 |
+| Enrolments (active) | 4 | 0 recorded |
+| **Total** | **37** | **≈ 4,982.06** |
+
+### 9.3 Root causes fixed in code on 3 Dec
+
+1. `scripts/db-backup.js` — `wrangler d1 execute --file` returns an import summary, not query rows, so the table list parsed to `undefined` and every backup failed. Switched to `--command` via `execFileSync`, added a loud failure when table names are unusable, and excluded the protected `_cf_KV` table. Local production run: 103 tables, 0 failed, exit 0.
+2. `functions/_middleware.js` — the CSRF guard rejected server-to-server POSTs with no `Origin`, so the hourly cron's `/api/agents/orchestrate` call returned 403 every hour. Authenticated cron/agent calls now present `X-Cron-Secret` / `X-Agent-Auth` instead.
+3. `package.json` — overrides `cross-spawn@7.1.2` and `ws@8.23.1`; `npm audit --audit-level=moderate` is now clean (was 1 critical + 3 high).
+4. `sitemap.xml` — lastmod values now match the pages changed in e04b815; the residual sitemap test passes.
+5. `.gitignore` — added `d1-backups/` so customer data exports cannot be committed.
+
+Verification after the fixes: `npm test` 70 files / 639 tests passed; `npm run lint` 0 errors (72 pre-existing warnings); report JS syntax OK.
+
+### 9.4 Still open
+
+- Deploy the above fixes; until then production runs the old backup and cron code.
+- Repair the `email_queue` table schema in D1 (see M-12).
+- Fill Selar URLs; confirm ExpressPay live mode and Access policy.
+- Raise the ruleset to 1 approval and add the 3 missing checks.
+- Run the QA pilot; `qa/results` does not exist yet.

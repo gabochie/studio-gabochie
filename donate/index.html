@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Support Studio Gabochie with a secure donation via Flutterwave. Every contribution helps us teach creativity, love, and wisdom through Scripture.">
+<meta name="description" content="Support Studio Gabochie with a secure donation. Every contribution helps us teach creativity, love, and wisdom through Scripture.">
 <meta property="og:title" content="Donate — Studio Gabochie">
 <meta property="og:description" content="Support the mission of Studio Gabochie with a donation. Every contribution builds leaders and transforms lives.">
 <meta property="og:type" content="website">
@@ -257,7 +257,7 @@ function selectGateway(gw) {
     b.classList.remove('selected');
     if (b.dataset.gateway === gw) b.classList.add('selected');
   });
-  if (gw !== 'expresspay' && gw !== 'flutterwave') {
+  if (gw !== 'expresspay') {
     document.getElementById('gatewayPanel').innerHTML = '';
     document.getElementById('gatewayPanel').style.display = 'none';
   }
@@ -330,7 +330,7 @@ function startPayment() {
     return;
   }
 
-  if (selectedGateway !== 'expresspay' && selectedGateway !== 'flutterwave') {
+  if (selectedGateway !== 'expresspay') {
     startAlternativeGateway(amount, name, email, phone, btn);
     return;
   }
