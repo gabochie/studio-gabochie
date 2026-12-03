@@ -1,7 +1,10 @@
 # Root is served automatically by Cloudflare Pages
+#
+# ORDERING: specific paths first, splat/placeholder rules last.
+# Cloudflare Pages matches top-to-bottom; a specific rule must appear
+# above any splat (*) or placeholder (:param) rule that could also match it.
 
 # ─── Courses (core) ───
-/school* /courses/ 301
 /courses /courses/ 200
 /courses/systems-thinking /courses/systems-thinking/ 200
 
@@ -31,9 +34,7 @@
 # ─── Legacy marketing paths → course front door ───
 # /donate/ is live (one-time + monthly patron + crypto/DeFi) — do NOT redirect
 /support / 301
-/support/* / 301
 /campaigns / 301
-/campaigns/* / 301
 # /membership/ is live (public pricing for the 5-tier ladder) — do NOT redirect
 # /books/ is live (PWYW singles + GH¢300 bundle) — do NOT redirect
 # /merch/ is live (apparel storefront) — do NOT redirect
@@ -44,23 +45,26 @@
 # /careers/ is live (job board + Ghana career guides) — do NOT redirect
 # /nationbuilding/ is live (Ghana civic movement) — do NOT redirect
 /tutoring / 301
-/tutoring/* / 301
 /art / 301
-/art/* / 301
 /music / 301
-/music/* / 301
 # /press/ is live (press kit + media inquiries) — do NOT redirect
 /content / 301
-/content/* / 301
 /manifesto / 301
-/manifesto/* / 301
 # /partners/ is live (B2B partnerships + sponsorships) — do NOT redirect
 # /survey/ is the live quiz front door (lead -> free Module 1 -> GH¢250) — do NOT redirect
-# ─── Newsletter → subdomain (still live) — MUST precede /news* ───
+# /contact/ is live (contact form + info) — do NOT redirect
+/advertise https://news.gabochie.com/ 301
+
+# ─── Splat / placeholder rules (MUST stay below all specific rules) ───
+# /newsletter* must precede /news* so the more specific prefix wins.
+/school* /courses/ 301
+/support/* / 301
+/campaigns/* / 301
+/tutoring/* / 301
+/art/* / 301
+/music/* / 301
+/content/* / 301
+/manifesto/* / 301
 /newsletter* https://news.gabochie.com/ 301
 /news* / 301
-# /contact/ is live (contact form + info) — do NOT redirect
 /ref* / 301
-
-# ─── Newsletter related ───
-/advertise https://news.gabochie.com/ 301

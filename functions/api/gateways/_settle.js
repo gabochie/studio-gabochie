@@ -4,7 +4,7 @@ import { sendGuitarReceipt, guitarBuyer } from '../guitar/_receipt.js';
 import { escapeHtml } from './_shared.js';
 
 // Shared settlement for confirmed payments, gateway-agnostic.
-// Called by the Flutterwave webhook (legacy), the ExpressPay callback,
+// Called by the ExpressPay callback, the Moolre callback, the crypto webhook,
 // and the Moolre callback path. Moves money state + comms in one place.
 //
 // p = { tx_ref, amount, currency, name, email, phone, gateway, gatewayTxId, raw }

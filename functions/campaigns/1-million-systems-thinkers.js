@@ -65,7 +65,7 @@ export async function onRequest(context) {
       { q: 'Is this a government program?', a: 'No, this is a citizen-led initiative by Studio Gabochie. We collaborate with schools, churches, mosques, district assemblies, and CSOs to reach youth where they already gather.' },
       { q: 'How do I know my donation was received?', a: 'You will receive an email receipt immediately after payment. A formal tax-deductible invoice is also available on request.' },
       { q: 'Can I donate anonymously?', a: 'Yes. Leave the name field blank during checkout and you will appear as "Anonymous" on the donor wall.' },
-      { q: 'Can I donate in USD or other currencies?', a: 'Flutterwave accepts Visa, Mastercard, Mobile Money (Ghana), and bank transfers in GHS. For USD or international wire transfers, email partnerships@gabochie.com.' },
+      { q: 'Can I donate in USD or other currencies?', a: 'Selar accepts Visa, Mastercard, Mobile Money (Ghana), and bank transfers in GHS. For USD or international wire transfers, email partnerships@gabochie.com.' },
     ];
 
     var faqHtml = faqs.map(function(f, i) {
@@ -166,7 +166,7 @@ export async function onRequest(context) {
       '<div class="hero-stat"><div class="num">' + donorTotal + '</div><div class="lbl">Donors</div></div>' +
       '</div>' +
       '<a class="btn-primary" href="#donate">Support This Mission</a>' +
-      '<div class="secure-note">&#128274; Secured by Flutterwave &bull; Mobile Money, Card, Bank</div>' +
+      '<div class="secure-note">&#128274; Secured checkout &bull; Mobile Money, Card, Bank</div>' +
       '</div>' +
       '<!-- THE WHY -->' +
       '<div class="section" id="why">' +
@@ -194,7 +194,7 @@ export async function onRequest(context) {
       '<div class="row"><input type="tel" id="dnPhone" placeholder="Phone (optional)" autocomplete="tel">' +
       '<input type="number" id="dnAmount" placeholder="Amount (GHS)" min="5" step="any"></div>' +
       '<button class="btn" id="dnBtn" onclick="startDonate()">Donate Now</button>' +
-      '<div style="font-size:11px;color:var(--dim);text-align:center;margin-top:8px">&#128274; Secured by Flutterwave &bull; Mobile Money &bull; Card &bull; Bank Transfer</div>' +
+      '<div style="font-size:11px;color:var(--dim);text-align:center;margin-top:8px">&#128274; Secured checkout &bull; Mobile Money &bull; Card &bull; Bank Transfer</div>' +
       '</div>' +
       '</div></div>' +
       '<!-- DONORS -->' +

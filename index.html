@@ -46,7 +46,9 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/fonts/tabler/tabler-icons.min.css">
 <link rel="stylesheet" href="assets/css/main.css">
 <style>
@@ -127,19 +129,9 @@ body{font-family:'Libre Baskerville',Georgia,serif}
 .ministry-item .ministry-label{position:absolute;bottom:0;left:0;right:0;padding:20px 14px 10px;font-family:'Barlow',sans-serif;font-size:12px;color:#E8EEF7;background:linear-gradient(transparent,rgba(10,22,40,.9))}
 @media(max-width:860px){.ministry-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.ministry-grid{grid-template-columns:1fr}}
-#tiktok{background:#0F1E38}
-.tiktok-intro{text-align:center;margin-bottom:40px}
-.tiktok-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,340px));gap:20px;justify-content:center}
-.tiktok-card{background:#162540;border:1px solid #1E3250;border-radius:12px;overflow:hidden;transition:all .3s;text-decoration:none;color:inherit;display:block}
-.tiktok-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.3);border-color:#C9A84C}
-.tiktok-card .thumb{aspect-ratio:9/16;background:#0A1628;position:relative;overflow:hidden}
-.tiktok-card .thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
-.tiktok-card .info{padding:12px 14px}
-.tiktok-card .info .title{font-family:'Barlow',sans-serif;font-size:12px;font-weight:600;color:#E8EEF7;margin-bottom:4px}
-.tiktok-card .info .views{font-family:'Barlow',sans-serif;font-size:11px;color:#A9BDD6}
-.tiktok-card .info .views a{color:#C9A84C;text-decoration:underline}
-@media(max-width:860px){.tiktok-grid{grid-template-columns:1fr;max-width:360px;margin:0 auto}}
+
 </style>
+<script src="/assets/js/selar-links.js" defer></script>
 </head>
 <body>
 
@@ -192,6 +184,19 @@ body{font-family:'Libre Baskerville',Georgia,serif}
   </div>
 </section>
 
+<!-- ═══ SOCIAL PROOF ═══ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:28px">
+      <div style="text-align:center"><div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:700;color:#C9A84C;line-height:1">10k+</div><div style="color:#8A9BB5;font-size:13px;margin-top:6px">TikTok followers</div></div>
+      <div style="text-align:center"><div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:700;color:#C9A84C;line-height:1">2</div><div style="color:#8A9BB5;font-size:13px;margin-top:6px">Books published</div></div>
+      <div style="text-align:center"><div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:700;color:#C9A84C;line-height:1">500+</div><div style="color:#8A9BB5;font-size:13px;margin-top:6px">Daily video views</div></div>
+      <div style="text-align:center"><div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:700;color:#C9A84C;line-height:1">16</div><div style="color:#8A9BB5;font-size:13px;margin-top:6px">Module Guitar School</div></div>
+    </div>
+    <blockquote style="max-width:720px;margin:0 auto;text-align:center;font-family:'Libre Baskerville',serif;font-style:italic;color:#A9BDD6;font-size:17px;line-height:1.7">&ldquo;Gideon&rsquo;s teaching on creativity as worship completely shifted how I see my work.&rdquo;<footer style="font-style:normal;font-family:'Barlow',sans-serif;color:#5A7A9F;font-size:13px;margin-top:10px">&mdash; Sarah, Creative Professional</footer></blockquote>
+  </div>
+</section>
+
 <!-- ═══ WHY ═══ -->
 <section class="section why">
   <div class="container text-center">
@@ -225,6 +230,10 @@ body{font-family:'Libre Baskerville',Georgia,serif}
     <h2 class="section-heading">Start With <span>Systems Thinking.</span></h2>
     <p class="section-sub" style="margin-left:auto;margin-right:auto">A short, practical flagship course you can finish around real life — each module builds on the last. See how a course works before you explore the rest.</p>
     <div class="learn-grid" id="modulesGrid"></div>
+    <div class="selar-strip" data-selar-show="courses" style="display:none;flex-wrap:wrap;align-items:center;gap:12px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.25);border-radius:10px;padding:14px 18px;margin:24px auto 0;max-width:640px;color:#8A9BB5;font-family:'Barlow',sans-serif;font-size:14px">
+      <span>Prefer Selar? Buy any course through Selar's hosted checkout — cards, MoMo &amp; wallets.</span>
+      <a class="selar-link" data-selar-link="courses" href="#" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;background:#C9A84C;color:#0A1628;font-weight:700;text-decoration:none">Get Courses on Selar &#8599;</a>
+    </div>
   </div>
 </section>
 
@@ -235,6 +244,10 @@ body{font-family:'Libre Baskerville',Georgia,serif}
     <h2 class="section-heading">Read What <span>Shapes Builders.</span></h2>
     <p class="section-sub" style="margin-left:auto;margin-right:auto">Short, practical books on Scripture, systems, and nation building — singles from GH¢50, or the full 4-book premium bundle for GH¢300.</p>
     <a href="/books/" class="btn btn-gold btn-lg"><i class="ti ti-book"></i> Browse Books</a>
+    <div class="selar-strip" data-selar-show="books" style="display:none;flex-wrap:wrap;align-items:center;gap:12px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.25);border-radius:10px;padding:14px 18px;margin:24px auto 0;max-width:640px;color:#8A9BB5;font-family:'Barlow',sans-serif;font-size:14px">
+      <span>Prefer Selar? Get the books through Selar's hosted checkout — cards, MoMo &amp; wallets.</span>
+      <a class="selar-link" data-selar-link="books" href="#" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;background:#C9A84C;color:#0A1628;font-weight:700;text-decoration:none">Get Books on Selar &#8599;</a>
+    </div>
   </div>
 </section>
 
@@ -280,19 +293,19 @@ body{font-family:'Libre Baskerville',Georgia,serif}
     </div>
     <div class="faq-list" id="faqList">
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">What kind of school is this? <i class="ti ti-chevron-down"></i></button>
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">What kind of school is this? <i class="ti ti-chevron-down"></i></button>
         <div class="faq-answer">A ministry-backed school of practical creative skills — organized into seven categories (creativity, love, wisdom, integrity, purity, kingdom, IT). Students are vision builders.</div>
       </div>
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">Do I need any experience? <i class="ti ti-chevron-down"></i></button>
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">Do I need any experience? <i class="ti ti-chevron-down"></i></button>
         <div class="faq-answer">None. Every course starts from first principles and builds up. The exercises are practical, not academic.</div>
       </div>
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">How is each course delivered? <i class="ti ti-chevron-down"></i></button>
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">How is each course delivered? <i class="ti ti-chevron-down"></i></button>
         <div class="faq-answer">Self-paced modules in your personal dashboard, with checkpoints and a certificate of completion when you finish.</div>
       </div>
       <div class="faq-item">
-        <button class="faq-question" onclick="toggleFaq(this)">What does "start free" mean? <i class="ti ti-chevron-down"></i></button>
+        <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">What does "start free" mean? <i class="ti ti-chevron-down"></i></button>
         <div class="faq-answer">Module 1 is free with no card required. Full access is a one-time payment you make only when you choose to.</div>
       </div>
     </div>
@@ -316,47 +329,26 @@ body{font-family:'Libre Baskerville',Georgia,serif}
   </div>
 </section>
 
-<!-- ═══ TIKTOK ═══ -->
-<section class="section" id="tiktok">
-  <div class="container">
-    <div class="tiktok-intro">
-      <div class="section-label" style="justify-content:center"><i class="ti ti-brand-tiktok"></i> Daily Content</div>
-      <h2 class="section-heading">Follow the Mission on <span>TikTok</span></h2>
-      <p class="section-sub" style="margin-left:auto;margin-right:auto">Short, powerful teachings on creativity, love, and wisdom — straight from Scripture, delivered daily.</p>
-      <a href="https://www.tiktok.com/@gideonabochie" target="_blank" rel="noopener" class="btn btn-gold"><i class="ti ti-brand-tiktok"></i> @gideonabochie</a>
-    </div>
-    <div class="tiktok-grid">
-      <article class="tiktok-card">
-        <div class="thumb">
-          <iframe src="https://www.tiktok.com/embed/v2/7610894227723078913" title="How to Increase more Wisdom in Ghana" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div class="info">
-          <div class="title">How to Increase more Wisdom in Ghana</div>
-          <div class="views">Tap video to play here &middot; <a href="https://www.tiktok.com/@gideonabochie/video/7610894227723078913" target="_blank" rel="noopener">Open in TikTok &#8599;</a></div>
-        </div>
-      </article>
-      <article class="tiktok-card">
-        <div class="thumb">
-          <iframe src="https://www.tiktok.com/embed/v2/7611357216582552848" title="How to Increase more Creativity in Ghana" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div class="info">
-          <div class="title">How to Increase more Creativity in Ghana</div>
-          <div class="views">Tap video to play here &middot; <a href="https://www.tiktok.com/@gideonabochie/video/7611357216582552848" target="_blank" rel="noopener">Open in TikTok &#8599;</a></div>
-        </div>
-      </article>
-      <article class="tiktok-card">
-        <div class="thumb">
-          <iframe src="https://www.tiktok.com/embed/v2/7610121906984963329" title="How to Increase more Love in Ghana" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div class="info">
-          <div class="title">How to Increase more Love in Ghana</div>
-          <div class="views">Tap video to play here &middot; <a href="https://www.tiktok.com/@gideonabochie/video/7610121906984963329" target="_blank" rel="noopener">Open in TikTok &#8599;</a></div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
 </main>
+
+<noscript>
+  <section class="section" style="background:#0F1E38">
+    <div class="container">
+      <h2 class="section-heading">Explore Studio Gabochie</h2>
+      <p class="section-sub">JavaScript is off, so here are the key destinations directly.</p>
+      <ul style="color:#8A9BB5;line-height:2;font-family:'Barlow',sans-serif">
+        <li><a href="/courses/" style="color:#C9A84C">All Courses</a></li>
+        <li><a href="/courses/systems-thinking/" style="color:#C9A84C">Flagship — Systems Thinking (Free Module 1)</a></li>
+        <li><a href="/books/" style="color:#C9A84C">Books — Pay What You Want</a></li>
+        <li><a href="/blog/" style="color:#C9A84C">Articles</a></li>
+        <li><a href="/blog/what-is-creativity-coaching/" style="color:#C9A84C">What Is Creativity Coaching?</a></li>
+        <li><a href="/blog/systems-thinking-for-creatives/" style="color:#C9A84C">Systems Thinking for Creatives</a></li>
+        <li><a href="/blog/creative-confidence/" style="color:#C9A84C">Creative Confidence</a></li>
+        <li><a href="/money-ghana/playbook/" style="color:#C9A84C">30 Ways to Make Money in Ghana</a></li>
+      </ul>
+    </div>
+  </section>
+</noscript>
 
 <!-- ═══ FOOTER ═══ -->
 <div id="footer-placeholder"></div>

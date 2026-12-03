@@ -172,7 +172,6 @@ export async function onRequest(context) {
   var isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
   var providerVerified = request.headers.has('X-Mailin-Signature') ||
     request.headers.has('x-nowpayments-sig') ||
-    request.headers.has('X-Flutterwave-Signature') ||
     path.indexOf('/api/gateways/expresspay/callback') === 0 ||
     (path === '/api/db/setup' && request.headers.has('X-CI-Secret'));
   if (isMutating && !providerVerified) {

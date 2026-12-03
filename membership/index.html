@@ -111,6 +111,7 @@ body{font-family:'Libre Baskerville',Georgia,serif;background:#0A1628;color:#CBD
 
 @media(max-width:860px){.plans-grid{grid-template-columns:1fr;max-width:400px}}
 </style>
+<script src="/assets/js/selar-links.js" defer></script>
 </head>
 <body>
 
@@ -167,6 +168,10 @@ body{font-family:'Libre Baskerville',Georgia,serif;background:#0A1628;color:#CBD
   <div class="plans-grid" id="plansGrid">
     <div class="loading" id="plansLoading">Loading plans&hellip;</div>
   </div>
+  <div class="selar-strip" data-selar-show="membership" style="display:none;flex-wrap:wrap;align-items:center;gap:12px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.25);border-radius:10px;padding:14px 18px;margin:24px auto 0;max-width:640px;color:#8A9BB5;font-family:'Barlow',sans-serif;font-size:14px">
+    <span>Prefer Selar? Join the membership through Selar's hosted checkout — cards, MoMo &amp; wallets.</span>
+    <a class="selar-link" data-selar-link="membership" href="#" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;background:#C9A84C;color:#0A1628;font-weight:700;text-decoration:none">Join on Selar &#8599;</a>
+  </div>
 </section>
 
 <section class="wrap faq-section">
@@ -187,7 +192,7 @@ body{font-family:'Libre Baskerville',Georgia,serif;background:#0A1628;color:#CBD
     </div>
     <div class="faq-item">
       <button class="faq-question" onclick="toggleFaq(this)">How do I upgrade when I'm ready? <i class="ti ti-chevron-down"></i></button>
-      <div class="faq-answer">Log in, open the <a href="/member/" style="color:#C9A84C">Member Workspace</a>, and choose the tier that fits. Pay via Flutterwave (card, mobile money, or USSD) or crypto (USDC, USDT, ETH or SOL — Base, Polygon, Ethereum or Solana) and your new access activates immediately.</div>
+      <div class="faq-answer">Log in, open the <a href="/member/" style="color:#C9A84C">Member Workspace</a>, and choose the tier that fits. Pay via Selar (card, mobile money, or wallet) or crypto (USDC, USDT, ETH or SOL — Base, Polygon, Ethereum or Solana) and your new access activates immediately.</div>
     </div>
     <div class="faq-item">
       <button class="faq-question" onclick="toggleFaq(this)">Is there a contract or can I cancel? <i class="ti ti-chevron-down"></i></button>
