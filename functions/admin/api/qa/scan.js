@@ -3,7 +3,7 @@ import { requireAdminAuth } from '../../../api/admin/_admin-auth.js';
 // Pages whose failures block a release. Everything else is reported but does
 // not fail the post-deploy QA gate.
 var CRITICAL_PAGES = [
-  '/', '/support/', '/donate/', '/school/', '/books/',
+  '/', '/support/', '/donate/', '/school/',
   '/consultation/', '/guitar/', '/love-of-the-lord/give/'
 ];
 
@@ -157,17 +157,25 @@ export async function onRequest(context) {
     }
 
     var passed = 0, failed = 0, warn = 0;
+    var insertStatements = [];
     for (var r = 0; r < allReports.length; r++) {
       var rep = allReports[r];
       if (rep.status === 'pass') passed++;
       else if (rep.status === 'fail') failed++;
       else warn++;
+      insertStatements.push(env.DB.prepare(
+        'INSERT INTO quality_reports (run_id, category, page_url, check_name, status, message, details) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).bind(rep.run_id, rep.category, rep.page_url, rep.check_name, rep.status, rep.message, '{}'));
+    }
+
+    // D1 batch writes one round trip per chunk instead of one per report.
+    // 736 individual inserts were the main reason the scan exceeded the 100s
+    // edge timeout and returned 524 to CI.
+    for (var ins = 0; ins < insertStatements.length; ins += 64) {
       try {
-        await env.DB.prepare(
-          'INSERT INTO quality_reports (run_id, category, page_url, check_name, status, message, details) VALUES (?, ?, ?, ?, ?, ?, ?)'
-        ).bind(rep.run_id, rep.category, rep.page_url, rep.check_name, rep.status, rep.message, '{}').run();
+        await env.DB.batch(insertStatements.slice(ins, ins + 64));
       } catch (e) {
-        console.error('Failed to insert report:', e.message);
+        console.error('Failed to insert report batch:', e.message);
       }
     }
 

@@ -225,6 +225,12 @@ export function mockDb(tables) {
       return chain;
     },
 
+    async batch(statements) {
+      var results = [];
+      for (var i = 0; i < statements.length; i++) results.push(await statements[i].run());
+      return results;
+    },
+
     _inferTable() {
       var m = db._lastSql && db._lastSql.match(/FROM\s+(\w+)/i);
       return m ? m[1] : null;
