@@ -120,27 +120,39 @@ export async function onRequest(context) {
 
     var pagesToScan = urls.slice(0, MAX_PAGES);
     var allReports = [];
+    var CONCURRENCY = 8;
 
-    for (var i = 0; i < pagesToScan.length; i++) {
-      var pageUrl = pagesToScan[i];
-      try {
-        var pageRes = await fetch(pageUrl, { signal: AbortSignal.timeout(8000) });
-        var html = await pageRes.text();
-        var statusCode = pageRes.status;
-        var headers = {};
-        pageRes.headers.forEach(function(v, k) { headers[k] = v; });
-
-        checkHtml(html, pageUrl, runId, allReports);
-        checkSeo(html, pageUrl, runId, allReports);
-        checkSecurity(headers, pageUrl, runId, allReports);
-        checkPerformance(html, headers, pageUrl, runId, allReports);
-        if (statusCode >= 400) {
-          allReports.push({ run_id: runId, category: 'links', page_url: pageUrl, check_name: 'page_status', status: 'fail', message: 'Page returned HTTP ' + statusCode });
-        } else {
-          allReports.push({ run_id: runId, category: 'links', page_url: pageUrl, check_name: 'page_status', status: 'pass', message: 'HTTP ' + statusCode });
+    // Fetch pages in bounded parallel batches. Scanning the full sitemap
+    // sequentially can take several minutes and trips the 100s edge timeout
+    // before the JSON response is returned to CI.
+    for (var batchStart = 0; batchStart < pagesToScan.length; batchStart += CONCURRENCY) {
+      var batch = pagesToScan.slice(batchStart, batchStart + CONCURRENCY);
+      var fetched = await Promise.all(batch.map(async function (pageUrl) {
+        try {
+          var pageRes = await fetch(pageUrl, { signal: AbortSignal.timeout(5000) });
+          var html = await pageRes.text();
+          var headers = {};
+          pageRes.headers.forEach(function(v, k) { headers[k] = v; });
+          return { url: pageUrl, html: html, status: pageRes.status, headers: headers };
+        } catch (fetchErr) {
+          return { url: pageUrl, error: fetchErr.message };
         }
-      } catch (fetchErr) {
-        allReports.push({ run_id: runId, category: 'links', page_url: pageUrl, check_name: 'page_fetch', status: 'fail', message: 'Fetch failed: ' + fetchErr.message });
+      }));
+      for (var p = 0; p < fetched.length; p++) {
+        var result = fetched[p];
+        if (result.error) {
+          allReports.push({ run_id: runId, category: 'links', page_url: result.url, check_name: 'page_fetch', status: 'fail', message: 'Fetch failed: ' + result.error });
+          continue;
+        }
+        checkHtml(result.html, result.url, runId, allReports);
+        checkSeo(result.html, result.url, runId, allReports);
+        checkSecurity(result.headers, result.url, runId, allReports);
+        checkPerformance(result.html, result.headers, result.url, runId, allReports);
+        if (result.status >= 400) {
+          allReports.push({ run_id: runId, category: 'links', page_url: result.url, check_name: 'page_status', status: 'fail', message: 'Page returned HTTP ' + result.status });
+        } else {
+          allReports.push({ run_id: runId, category: 'links', page_url: result.url, check_name: 'page_status', status: 'pass', message: 'HTTP ' + result.status });
+        }
       }
     }
 
